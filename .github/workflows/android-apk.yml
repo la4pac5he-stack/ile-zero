@@ -38,7 +38,18 @@ jobs:
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compiler l'APK debug
-        run: gradle --no-daemon assembleDebug
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug --stacktrace --info 2>&1 | tee build.log
+
+      - name: Publier les journaux de compilation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ile-zero-build-logs
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Publier l'APK comme artefact téléchargeable
         uses: actions/upload-artifact@v4
