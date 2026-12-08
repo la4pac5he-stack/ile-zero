@@ -140,14 +140,14 @@ private fun terrain(x:Int,y:Int,island:Int):String{
    }}
    Card(colors=CardDefaults.cardColors(containerColor=Panel)){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){Stat("❤️ Santé",g.health);Stat("🍖 Faim",g.hunger);Stat("💧 Soif",g.thirst);Stat("⚡ Énergie",g.energy)}}
    Text("SAC • Bois "+g.wood+" • Pierre "+g.stone+" • Fruits "+g.food+" • Eau "+g.water+" • Bandages "+g.bandages,color=Gold,fontWeight=FontWeight.Bold)
-   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){GameButton("Récolter",Modifier.weight(1f)){act("collect")};GameButton("Manger",Modifier.weight(1f)){act("eat")};GameButton("Boire",Modifier.weight(1f)){act("drink")};GameButton("Repos",Modifier.weight(1f)){act("rest")}}
+   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){GameButton("Récolter",Modifier.weight(1f),enabled=g.energy>=4){act("collect")};GameButton("Manger",Modifier.weight(1f),enabled=g.food>0&&g.hunger<100){act("eat")};GameButton("Boire",Modifier.weight(1f),enabled=g.water>0&&g.thirst<100){act("drink")};GameButton("Repos",Modifier.weight(1f),enabled=g.energy<100){act("rest")}}
    Text("SOINS & FABRICATION",color=Gold,fontWeight=FontWeight.Bold)
-   GameButton("Fabriquer bandage • 2 fruits + 1 bois"){act("craft")};GameButton("Utiliser bandage • +30 santé"){act("heal")}
-   GameButton("Construire abri • 6 bois"){act("shelter")};GameButton("Feu • 3 bois + 2 pierres"){act("fire")};GameButton("Lance • 3 bois + 2 pierres"){act("spear")}
-   GameButton("Potager • 5 bois + 2 fruits"){act("farm")};GameButton("Récolter potager • +3 fruits"){act("harvest")}
-   GameButton("Radeau • 12 bois + 3 pierres + abri"){act("raft")}
-   if(g.raft&&!g.ended)GameButton(if(g.island<3)"Naviguer vers l'île suivante" else "Atteindre la zone de secours"){act("travel")}
-   if(g.animal){Text(g.animalName+" • "+g.animalHp+" PV • Animaux repoussés : "+g.kills,color=Gold);Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){GameButton("Attaquer",Modifier.weight(1f)){act("fight")};GameButton("Esquiver",Modifier.weight(1f)){act("flee")}}}
+   GameButton("Fabriquer bandage • 2 fruits + 1 bois",enabled=g.food>=2&&g.wood>=1&&g.bandages<5){act("craft")};GameButton("Utiliser bandage • +30 santé",enabled=g.bandages>0&&g.health<100){act("heal")}
+   GameButton("Construire abri • 6 bois",enabled=g.wood>=6&&!g.shelter){act("shelter")};GameButton("Feu • 3 bois + 2 pierres",enabled=g.wood>=3&&g.stone>=2&&!g.fire){act("fire")};GameButton("Lance • 3 bois + 2 pierres",enabled=g.wood>=3&&g.stone>=2&&!g.spear){act("spear")}
+   GameButton("Potager • 5 bois + 2 fruits",enabled=g.wood>=5&&g.food>=2&&!g.farm){act("farm")};GameButton("Récolter potager • +3 fruits",enabled=g.farm&&g.food<=96){act("harvest")}
+   GameButton("Radeau • 12 bois + 3 pierres + abri",enabled=g.wood>=12&&g.stone>=3&&g.shelter&&!g.raft){act("raft")}
+   if(g.raft&&!g.ended)GameButton(if(g.island<3)"Naviguer vers l'île suivante" else "Atteindre la zone de secours",enabled=g.raft&&g.energy>=12){act("travel")}
+   if(g.animal){Text(g.animalName+" • "+g.animalHp+" PV • Animaux repoussés : "+g.kills,color=Gold);Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){GameButton("Attaquer",Modifier.weight(1f),enabled=kotlin.math.abs(g.animalX-g.x)+kotlin.math.abs(g.animalY-g.y)<=1&&g.energy>=5){act("fight")};GameButton("Esquiver",Modifier.weight(1f),enabled=g.energy>=4){act("flee")}}}
    Text("JOURNAL",color=Gold,fontWeight=FontWeight.Bold);Text(g.message,color=Sand,fontSize=13.sp)
    if(g.ended){Text(if(g.victory)"🏆 VICTOIRE !" else "☠️ FIN DE PARTIE",color=Gold,fontWeight=FontWeight.Black);GameButton("Nouvelle partie"){g=GameState()}}
    else GameButton("Recommencer"){g=GameState()}
@@ -157,4 +157,4 @@ private fun terrain(x:Int,y:Int,island:Int):String{
 }
 @Composable private fun Stat(label:String,value:Int){Column{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(label,color=Sand);Text(value.toString()+"%",color=Sand)}
  LinearProgressIndicator(progress={value.coerceIn(0,100)/100f},modifier=Modifier.fillMaxWidth().height(7.dp),color=if(value>50)Color(0xFF80D6A5)else Color(0xFFFFB45C),trackColor=Color(0xFF315F55))}}
-@Composable private fun GameButton(label:String,modifier:Modifier=Modifier,onClick:()->Unit){Button(onClick=onClick,modifier=modifier.fillMaxWidth().heightIn(min=44.dp),colors=ButtonDefaults.buttonColors(containerColor=Leaf),shape=RoundedCornerShape(10.dp),contentPadding=PaddingValues(7.dp)){Text(label,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
+@Composable private fun GameButton(label:String,modifier:Modifier=Modifier,enabled:Boolean=true,onClick:()->Unit){Button(onClick=onClick,enabled=enabled,modifier=modifier.fillMaxWidth().heightIn(min=44.dp),colors=ButtonDefaults.buttonColors(containerColor=Leaf,disabledContainerColor=Color(0xFF344A43),disabledContentColor=Color(0xFF9BAAA3)),shape=RoundedCornerShape(10.dp),contentPadding=PaddingValues(7.dp)){Text(label,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}}
